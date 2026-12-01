@@ -1,0 +1,52 @@
+---
+/** Light / dark switch. The stored choice is applied before paint by the script in Base.astro. */
+import Icon from './Icon.astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<button class="theme-btn" type="button" data-theme-toggle title={t('theme.toggle')} aria-label={t('theme.toggle')}>
+  <span class="icon-moon"><Icon name="moon" size={17} /></span>
+  <span class="icon-sun"><Icon name="sun" size={17} /></span>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const root = document.documentElement;
+  const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  btn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    sync();
+  });
+  sync();
+</script>
+
+<style>
+  .theme-btn {
+    display: none;
+    place-items: center;
+    width: 2.2rem;
+    height: 1.95rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .theme-btn:hover { color: var(--fg); border-color: var(--border-strong); }
+  /* without JavaScript the theme simply follows the system, so the button is hidden */
+  :global(html[data-theme]) .theme-btn { display: grid; }
+  .icon-sun { display: none; }
+  :global(html[data-theme='dark']) .icon-sun { display: contents; }
+  :global(html[data-theme='dark']) .icon-moon { display: none; }
+  .icon-moon { display: contents; }
+</style>

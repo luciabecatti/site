@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkItem from '../components/WorkItem.astro';
+import YearList from '../components/YearList.astro';
+import { byYear, getPublications } from '../lib/data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const publications = await getPublications();
+---
+
+<Base lang={lang} page="publications" title={t('pubs.title')}>
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <h1>{t('pubs.title')}</h1>
+      <p>{t('pubs.intro')}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      {
+        byYear(publications).map(([year, items]) => (
+          <YearList year={year}>
+            {items.map((pub) => <WorkItem work={pub} showYear={false} />)}
+          </YearList>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section { padding-top: 1.5rem; }
+</style>

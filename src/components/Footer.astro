@@ -1,0 +1,123 @@
+---
+import { site, fullName } from '../site';
+import { asset, pageUrl, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-wordmark" href={pageUrl('home', lang)}>{fullName}</a>
+      <address class="footer-address">
+        {t('role')}<br />
+        <a href={site.department.url} target="_blank" rel="noopener">{t('department')}</a><br />
+        {t('university')}<br />
+        {site.department.street}, {site.department.city}
+      </address>
+    </div>
+
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h2>{t('footer.contact')}</h2>
+        <a class="footer-mail" href={`mailto:${site.email}`}>{site.email}</a>
+        {site.phone && <a class="footer-tel" href={`tel:${site.phone.replaceAll(' ', '')}`}>{site.phone}</a>}
+      </div>
+      <div class="footer-col">
+        <h2>{t('footer.pages')}</h2>
+        <ul>
+          <li><a href={pageUrl('home', lang)}>{t('nav.home')}</a></li>
+          <li><a href={pageUrl('publications', lang)}>{t('nav.publications')}</a></li>
+          <li><a href={pageUrl('conferences', lang)}>{t('nav.conferences')}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>{t('footer.links')}</h2>
+        <ul>
+          <li><a href={site.orcid} target="_blank" rel="noopener">ORCID</a></li>
+          <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          {site.cvPdf && <li><a href={asset(site.cvPdf)}>CV (PDF)</a></li>}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© {new Date().getFullYear()} {fullName}</span>
+    <span>{t('university')}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--footer-bg);
+    color: var(--footer-fg);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem var(--gutter) env(safe-area-inset-bottom, 0px);
+  }
+  .footer-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 2rem;
+  }
+  .footer-wordmark {
+    display: inline-block;
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #fff;
+  }
+  .footer-address { font-style: normal; font-size: 0.85rem; line-height: 1.95; }
+  .footer-address a {
+    color: var(--footer-fg-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--footer-fg-dim);
+    text-underline-offset: 3px;
+  }
+  .footer-address a:hover { color: #fff; }
+
+  .footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .footer-col h2 {
+    margin-bottom: 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--footer-fg-dim);
+  }
+  .footer-col ul { list-style: none; display: grid; gap: 0.35rem; }
+  .footer-col a { font-size: 0.85rem; color: var(--footer-fg-strong); transition: color 0.15s; }
+  .footer-col a:hover { color: #fff; }
+  .footer-mail { display: block; margin-bottom: 0.4rem; font-weight: 700; color: #fff !important; overflow-wrap: anywhere; }
+  .footer-tel { display: block; white-space: nowrap; }
+  .site-footer a:focus-visible { outline-color: #fff; outline-offset: 3px; }
+
+  .footer-bottom {
+    max-width: var(--page-width);
+    margin: 2rem auto 0;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--footer-rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.82rem;
+    color: var(--footer-fg-dim);
+  }
+
+  @media (max-width: 900px) {
+    .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 560px) {
+    .footer-cols { grid-template-columns: 1fr 1fr; }
+    .footer-cols .footer-col:first-child { grid-column: 1 / -1; }
+    .footer-bottom { flex-direction: column; gap: 0.2rem; }
+  }
+</style>

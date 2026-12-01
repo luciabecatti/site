@@ -1,0 +1,199 @@
+---
+/**
+ * Colour vision deficiency simulator, as on the MIPSlab site: the page is filtered
+ * through the Machado, Oliveira & Fernandes (2009) matrices (severity 1.0).
+ * SVG filters work in linearRGB by default, which is what the matrices expect.
+ */
+import Icon from './Icon.astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+
+const matrices = {
+  protanopia: '0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0',
+  deuteranopia: '0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0',
+  tritanopia: '1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0',
+  achromatopsia: '0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0',
+};
+
+const options = [
+  { id: '', name: t('cvd.none'), sub: t('cvd.none.sub') },
+  { id: 'protanopia', name: 'Protanopia', sub: t('cvd.protanopia.sub') },
+  { id: 'deuteranopia', name: 'Deuteranopia', sub: t('cvd.deuteranopia.sub') },
+  { id: 'tritanopia', name: 'Tritanopia', sub: t('cvd.tritanopia.sub') },
+  { id: 'achromatopsia', name: t('cvd.achromatopsia'), sub: t('cvd.achromatopsia.sub') },
+];
+---
+
+<div class="cvd" data-cvd-root>
+  <button class="cvd-btn" type="button" aria-haspopup="true" aria-expanded="false" title={t('cvd.button')}>
+    <Icon name="eye" size={18} />
+    <span class="visually-hidden">{t('cvd.button')}</span>
+  </button>
+  <div class="cvd-menu" role="menu" hidden>
+    <p class="cvd-head">{t('cvd.head')}</p>
+    {
+      options.map((opt) => (
+        <button class="cvd-opt" type="button" role="menuitemradio" aria-checked="false" data-mode={opt.id}>
+          <span class="cvd-swatch" style={opt.id ? `filter: url(#cvd-${opt.id})` : undefined} aria-hidden="true" />
+          <span class="cvd-label">
+            <b>{opt.name}</b>
+            <small>{opt.sub}</small>
+          </span>
+        </button>
+      ))
+    }
+    <p class="cvd-foot">{t('cvd.foot')}</p>
+  </div>
+</div>
+
+<svg class="cvd-filters" aria-hidden="true" focusable="false">
+  {
+    Object.entries(matrices).map(([id, values]) => (
+      <filter id={`cvd-${id}`}>
+        <feColorMatrix type="matrix" values={values} />
+      </filter>
+    ))
+  }
+</svg>
+
+<script>
+  const KEY = 'cvd-mode';
+  const root = document.querySelector<HTMLElement>('[data-cvd-root]')!;
+  const btn = root.querySelector<HTMLButtonElement>('.cvd-btn')!;
+  const menu = root.querySelector<HTMLElement>('.cvd-menu')!;
+  const opts = [...root.querySelectorAll<HTMLButtonElement>('.cvd-opt')];
+
+  function apply(mode: string) {
+    const html = document.documentElement;
+    if (mode) {
+      html.dataset.cvd = mode;
+      html.style.setProperty('--cvd-filter', `url(#cvd-${mode})`);
+    } else {
+      delete html.dataset.cvd;
+      html.style.removeProperty('--cvd-filter');
+    }
+    btn.classList.toggle('is-on', Boolean(mode));
+    opts.forEach((o) => o.setAttribute('aria-checked', String(o.dataset.mode === mode)));
+    try {
+      mode ? sessionStorage.setItem(KEY, mode) : sessionStorage.removeItem(KEY);
+    } catch {}
+  }
+
+  function setOpen(open: boolean) {
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) opts.find((o) => o.getAttribute('aria-checked') === 'true')?.focus();
+  }
+
+  btn.addEventListener('click', () => setOpen(menu.hidden));
+  opts.forEach((o) =>
+    o.addEventListener('click', () => {
+      apply(o.dataset.mode ?? '');
+      setOpen(false);
+      btn.focus();
+    }),
+  );
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !root.contains(e.target as Node)) setOpen(false);
+  });
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      btn.focus();
+    }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) {
+      e.preventDefault();
+      const i = opts.indexOf(document.activeElement as HTMLButtonElement);
+      const next = (i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      opts[next].focus();
+    }
+  });
+
+  let saved = '';
+  try {
+    saved = sessionStorage.getItem(KEY) ?? '';
+  } catch {}
+  apply(saved);
+</script>
+
+<style>
+  .cvd { position: relative; }
+  .cvd-btn {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 1.95rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .cvd-btn:hover { color: var(--fg); border-color: var(--border-strong); }
+  .cvd-btn.is-on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+  .cvd-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 200;
+    width: 270px;
+    padding: 0.4rem;
+    background: var(--bg);
+    border: 1px solid var(--fg);
+    box-shadow: 6px 6px 0 var(--fg);
+  }
+  .cvd-head {
+    padding: 0.45rem 0.6rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-xmuted);
+  }
+  .cvd-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cvd-opt:hover,
+  .cvd-opt:focus-visible { background: var(--bg-alt); outline: none; }
+  .cvd-opt[aria-checked='true'] { background: var(--fg); color: var(--bg); }
+  .cvd-opt[aria-checked='true'] small { color: var(--border-strong); }
+  .cvd-swatch {
+    flex-shrink: 0;
+    width: 54px;
+    height: 14px;
+    background: linear-gradient(90deg, #7048e8 0 14.3%, #1c7ed6 0 28.6%, #1098ad 0 42.9%, #2fb344 0 57.1%, #f59f00 0 71.4%, #f76707 0 85.7%, #e03131 0);
+  }
+  .cvd-label { display: flex; flex-direction: column; line-height: 1.25; }
+  .cvd-label b { font-size: 0.9rem; }
+  .cvd-label small { font-size: 0.75rem; color: var(--fg-muted); }
+  .cvd-foot {
+    margin-top: 0.3rem;
+    padding: 0.55rem 0.6rem 0.35rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--fg-xmuted);
+  }
+  .cvd-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* the simulation: everything is filtered except the header, which holds the menu
+     (its swatches carry their own filter), so the bar itself is filtered separately */
+  :global(html[data-cvd] main),
+  :global(html[data-cvd] footer),
+  :global(html[data-cvd] .nav-logo),
+  :global(html[data-cvd] .nav-links) { filter: var(--cvd-filter); }
+</style>

@@ -1,0 +1,144 @@
+---
+import { site, fullName } from '../site';
+import { otherLang, pageUrl, useTranslations, type Lang, type Page } from '../i18n/ui';
+import ColourVision from './ColourVision.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  lang: Lang;
+  page: Page;
+}
+
+const { lang, page } = Astro.props;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+
+const links: { page: Page; label: string; color: string }[] = [
+  { page: 'home', label: t('nav.home'), color: 'var(--c-violet)' },
+  { page: 'publications', label: t('nav.publications'), color: 'var(--c-blue)' },
+  { page: 'conferences', label: t('nav.conferences'), color: 'var(--c-teal)' },
+];
+---
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="nav-logo" href={pageUrl('home', lang)} aria-label={fullName}>
+      <span class="nav-mark" aria-hidden="true">{site.firstName[0]}{site.lastName[0]}</span>
+      <span class="nav-name">{site.firstName} <b>{site.lastName}</b></span>
+    </a>
+
+    <nav class="nav-links" aria-label={t('nav.main')}>
+      {
+        links.map((link) => (
+          <a
+            href={pageUrl(link.page, lang)}
+            style={`--c: ${link.color}`}
+            aria-current={link.page === page ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="nav-tools">
+      <ThemeToggle lang={lang} />
+      <ColourVision lang={lang} />
+      <a class="lang-switch" href={pageUrl(page, other)} hreflang={other} lang={other} title={t('lang.switch')}>
+        <span aria-hidden="true">{other.toUpperCase()}</span>
+        <span class="visually-hidden">{t('lang.switch')}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: var(--nav-h);
+    padding-inline: max(clamp(16px, 3vw, 48px), env(safe-area-inset-left, 0px));
+  }
+
+  .nav-logo { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+  .nav-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: -0.04em;
+  }
+  .nav-mark { position: relative; }
+  .nav-mark::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: var(--brand-gradient);
+  }
+  .nav-name { font-size: 1.15rem; font-weight: 400; letter-spacing: -0.02em; white-space: nowrap; }
+  .nav-name b { font-weight: 900; }
+
+  .nav-links { display: flex; align-self: stretch; margin-left: auto; }
+  .nav-links a {
+    /* the menu colour, darkened on light paper and lightened on dark */
+    --c-text: color-mix(in srgb, var(--c) 75%, var(--fg));
+    display: grid;
+    align-content: center;
+    padding: 0 1rem;
+    font-size: 0.95rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .nav-links a:hover { color: var(--c-text); background: color-mix(in srgb, var(--c) 10%, var(--bg)); }
+  .nav-links a[aria-current='page'] {
+    color: var(--c-text);
+    background: color-mix(in srgb, var(--c) 14%, var(--bg));
+    font-weight: 700;
+  }
+
+  .nav-tools { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+  .lang-switch {
+    width: 3.2em;
+    padding: 0.3rem 0;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--fg-muted);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .lang-switch:hover { color: var(--fg); border-color: var(--border-strong); }
+
+  /* narrow screens: the links move to a second row of three equal tabs */
+  @media (max-width: 760px) {
+    .nav-inner { flex-wrap: wrap; height: auto; gap: 0 0.75rem; padding-top: 0.6rem; }
+    .nav-tools { margin-left: auto; }
+    .nav-links {
+      order: 3;
+      flex-basis: 100%;
+      margin: 0.6rem calc(-1 * max(clamp(16px, 3vw, 48px), env(safe-area-inset-left, 0px))) 0;
+      border-top: 1px solid var(--border);
+    }
+    .nav-links a { flex: 1; justify-content: center; text-align: center; padding: 0.7rem 0.4rem; font-size: 0.9rem; }
+  }
+  @media (max-width: 400px) {
+    .nav-name { font-size: 1rem; }
+    .nav-mark { width: 36px; height: 36px; font-size: 0.9rem; }
+  }
+</style>

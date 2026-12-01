@@ -1,0 +1,29 @@
+---
+/** Entries grouped by year: a small year heading, then a compact list. */
+interface Props {
+  year: number;
+}
+---
+
+<section class="year">
+  <h2 class="year-label">{Astro.props.year}</h2>
+  <ol class="entries">
+    <slot />
+  </ol>
+</section>
+
+<style>
+  .year { display: grid; grid-template-columns: 6rem 1fr; gap: 1.5rem; }
+  .year + .year { margin-top: 2.5rem; }
+  .year-label {
+    padding-top: 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 700px) {
+    .year { grid-template-columns: 1fr; gap: 0.4rem; }
+    .year-label { padding-top: 0; }
+  }
+</style>

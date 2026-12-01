@@ -1,0 +1,71 @@
+---
+import '@fontsource/lato/latin-300.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-400-italic.css';
+import '@fontsource/lato/latin-700.css';
+import '@fontsource/lato/latin-900.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { fullName } from '../site';
+import { languages, otherLang, pageUrl, useTranslations, type Lang, type Page } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  page: Page;
+  title?: string;
+}
+
+const { lang, page, title } = Astro.props;
+const t = useTranslations(lang);
+const fullTitle = title ? `${title} — ${fullName}` : `${fullName} — ${t('role')}`;
+const other = otherLang(lang);
+const abs = (path: string) => new URL(path, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={t('meta.description')} />
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // apply the stored theme, or the system one, before the first paint
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        var media = matchMedia('(prefers-color-scheme: dark)');
+        root.dataset.theme = stored || (media.matches ? 'dark' : 'light');
+        media.addEventListener('change', function (e) {
+          var saved = null;
+          try { saved = localStorage.getItem('theme'); } catch (err) {}
+          if (!saved) root.dataset.theme = e.matches ? 'dark' : 'light';
+        });
+      })();
+    </script>
+    <title>{fullTitle}</title>
+    <link rel="canonical" href={abs(pageUrl(page, lang))} />
+    <link rel="alternate" hreflang={lang} href={abs(pageUrl(page, lang))} />
+    <link rel="alternate" hreflang={other} href={abs(pageUrl(page, other))} />
+    <link rel="alternate" hreflang="x-default" href={abs(pageUrl(page, 'en'))} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={t('meta.description')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'it' ? 'it_IT' : 'en_GB'} />
+    <meta property="og:site_name" content={fullName} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="language" content={languages[lang]} />
+  </head>
+  <body>
+    <Header lang={lang} page={page} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

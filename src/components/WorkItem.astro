@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Authors from './Authors.astro';
+
+interface Props {
+  work: CollectionEntry<'publications'> | CollectionEntry<'conferences'>;
+  /** False in lists already grouped under a year heading. */
+  showYear?: boolean;
+}
+
+const { work, showYear = true } = Astro.props;
+const w = work.data;
+const where = [w.volume && `${w.volume}${w.issue ? `(${w.issue})` : ''}`, w.pages].filter(Boolean).join(', ');
+const linkLabel = w.doi ? `doi:${w.doi}` : w.url ? new URL(w.url).hostname : undefined;
+---
+
+<li class="entry">
+  <p class="entry-title">
+    {w.url ? <a href={w.url} target="_blank" rel="noopener">{w.title}</a> : w.title}
+  </p>
+  {w.authors.length > 0 && <p class="entry-authors"><Authors authors={w.authors} /></p>}
+  <p class="entry-meta">
+    {w.venue && <i>{w.venue}</i>}{where && `, ${where}`}{showYear && ` (${w.year})`}
+    {w.url && <Fragment>{(w.venue || showYear) && ' · '}<a class="entry-link" href={w.url} target="_blank" rel="noopener">{linkLabel}</a></Fragment>}
+  </p>
+</li>

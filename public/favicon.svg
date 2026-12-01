@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#7048e8"/><stop offset=".17" stop-color="#1c7ed6"/><stop offset=".33" stop-color="#1098ad"/>
+      <stop offset=".5" stop-color="#2fb344"/><stop offset=".67" stop-color="#f59f00"/><stop offset=".83" stop-color="#f76707"/><stop offset="1" stop-color="#e03131"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="#18181b"/>
+  <rect y="56" width="64" height="8" fill="url(#g)"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Lato, Helvetica, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="-1" fill="#fff">LB</text>
+</svg>

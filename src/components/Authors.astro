@@ -1,0 +1,24 @@
+---
+import { site } from '../site';
+
+interface Props {
+  authors: string[];
+}
+
+const { authors } = Astro.props;
+---
+
+<span class="authors">
+  {
+    authors.map((name, i) => (
+      <Fragment>
+        {name === site.authorName ? <strong>{name}</strong> : name}
+        {i < authors.length - 2 ? ', ' : i === authors.length - 2 ? ' & ' : ''}
+      </Fragment>
+    ))
+  }
+</span>
+
+<style>
+  strong { font-weight: 700; color: var(--fg); }
+</style>

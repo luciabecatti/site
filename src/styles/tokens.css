@@ -1,0 +1,42 @@
+/* Design tokens, after the MIPSlab site (mips.di.unimi.it): warm paper, zinc greys,
+   square corners. Every colour is light-dark(light, dark): the theme follows the system,
+   or the choice made with the button in the header (html[data-theme]). */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f7f6f2, #131315);
+  --bg-alt: light-dark(#efeee8, #1a1a1d);
+  --fg: light-dark(#18181b, #ececef);
+  --fg-muted: light-dark(#52525b, #a1a1aa);
+  --fg-xmuted: light-dark(#8a8a93, #71717a);
+  --accent-mid: light-dark(#3f3f46, #d4d4d8);
+  --accent-light: light-dark(#f4f4f5, #232327);
+  --border: light-dark(#e4e4e7, #2c2c31);
+  --border-strong: light-dark(#a1a1aa, #52525b);
+  --card-bg: light-dark(#ffffff, #1c1c1f);
+
+  /* footer: dark in both themes, a step darker than the page in dark mode */
+  --footer-bg: light-dark(#18181b, #0c0c0d);
+  --footer-fg: #a1a1aa;
+  --footer-fg-strong: #d4d4d8;
+  --footer-fg-dim: #71717a;
+  --footer-rule: light-dark(#27272a, #232327);
+
+  /* menu accents, from the MIPSlab research colours */
+  --c-violet: #a548e8;
+  --c-blue: #1c4ed6;
+  --c-teal: #2ba1ac;
+  /* the seven MIPSlab research colours: only on the logo mark and the favicon */
+  --brand-gradient: linear-gradient(90deg, #7048e8, #1c7ed6 17%, #1098ad 33%, #2fb344 50%, #f59f00 67%, #f76707 83%, #e03131);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.05);
+
+  --font: 'Lato', system-ui, -apple-system, sans-serif;
+  --page-width: 1200px;
+  --nav-h: 72px;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }

@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import WorkItem from '../components/WorkItem.astro';
+import photo from '../assets/photo.png';
+import { site, fullName } from '../site';
+import { getConferences, getPublications } from '../lib/data';
+import { asset, pageUrl, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const publications = await getPublications();
+const conferences = await getConferences();
+const latest = publications[0];
+
+const stats = [
+  { num: publications.length, label: t('stat.publications') },
+  { num: conferences.length, label: t('stat.conferences') },
+];
+---
+
+<Base lang={lang} page="home">
+  <!-- ─── HERO ─────────────────────────────────────────────────────────── -->
+  <section class="home-hero">
+    <div class="home-hero-inner">
+      <div class="hero-text">
+        <p class="hero-eyebrow">
+          <span>{t('university')}</span>
+          <span>{t('department')}</span>
+        </p>
+        <h1>{fullName}</h1>
+        <p class="hero-role">{t('role')}</p>
+        <p class="hero-intro">{t('hero.intro')}</p>
+        <div class="hero-actions">
+          <a class="btn" href={`mailto:${site.email}`}><Icon name="mail" /> {t('link.email')}</a>
+          {site.cvPdf && <a class="btn btn-ghost" href={asset(site.cvPdf)}><Icon name="download" /> {t('link.cv')}</a>}
+          <a class="btn btn-ghost" href={site.orcid} target="_blank" rel="noopener"><Icon name="orcid" /> ORCID</a>
+          <a class="btn btn-ghost" href={site.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> LinkedIn</a>
+        </div>
+      </div>
+
+      <figure class="portrait">
+        <Image src={photo} alt={fullName} widths={[320, 480, 720, 960]} sizes="(max-width: 860px) 90vw, 420px" loading="eager" />
+      </figure>
+    </div>
+  </section>
+
+  <!-- ─── ABOUT ────────────────────────────────────────────────────────── -->
+  <section class="section section-alt" id="about">
+    <div class="section-inner about-grid">
+      <div class="about-text">
+        <p class="section-label">{t('about.label')}</p>
+        <h2 class="section-title">{t('about.title')}</h2>
+        <p>{t('about.p1')}</p>
+        <p>{t('about.p2')}</p>
+      </div>
+      <div class="about-stats">
+        {
+          stats.map((s) => (
+            <div class="stat-box">
+              <div class="num">{s.num}</div>
+              <div class="lbl">{s.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── LATEST PUBLICATION & TALKS ───────────────────────────────────── -->
+  <section class="section">
+    <div class="section-inner work-grid">
+      {
+        latest && (
+          <div>
+            <p class="section-label">{t('recent.label')}</p>
+            <h2 class="section-title">{t('recent.title')}</h2>
+            <ol class="entries">
+              <WorkItem work={latest} />
+            </ol>
+            <a class="btn btn-ghost more" href={pageUrl('publications', lang)}>
+              {t('recent.all')} <Icon name="arrow" />
+            </a>
+          </div>
+        )
+      }
+      <div>
+        <p class="section-label">{t('talks.label')}</p>
+        <h2 class="section-title">{t('talks.title')}</h2>
+        <ol class="entries">
+          {conferences.slice(0, 2).map((conf) => <WorkItem work={conf} />)}
+        </ol>
+        <a class="btn btn-ghost more" href={pageUrl('conferences', lang)}>
+          {t('talks.all')} <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ─── HERO ───────────────────────────────────────────────────────────── */
+  .home-hero { padding: 4.5rem var(--gutter) 5rem; }
+  .home-hero-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 4rem;
+    align-items: center;
+  }
+  .hero-eyebrow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-bottom: 1.4rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .hero-eyebrow span:first-child { color: var(--fg); }
+  h1 {
+    font-size: clamp(3rem, 6.5vw, 5rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    margin-bottom: 1rem;
+  }
+  .hero-role { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .hero-intro { max-width: 50ch; color: var(--fg-muted); font-size: 1rem; line-height: 1.7; margin-bottom: 1.6rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .portrait { aspect-ratio: 1; background: var(--accent-light); }
+  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ─── ABOUT ──────────────────────────────────────────────────────────── */
+  #about { padding-block: 2.5rem; }
+  .about-grid { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
+  .about-text .section-title { font-size: clamp(1.15rem, 1.8vw, 1.35rem); margin-bottom: 0.6rem; }
+  .about-text p:not(.section-label) { color: var(--fg-muted); font-size: 0.93rem; line-height: 1.65; max-width: 70ch; }
+  .about-text p + p { margin-top: 0.6rem; }
+  .about-stats { display: flex; gap: 0.75rem; }
+  .stat-box { min-width: 9rem; padding: 0.9rem 1.1rem; background: var(--card-bg); border: 1px solid var(--border); }
+  .stat-box .num { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.3rem; font-variant-numeric: tabular-nums; }
+  .stat-box .lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+
+  /* ─── LATEST WORK ────────────────────────────────────────────────────── */
+  .work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; }
+  .work-grid .section-title { margin-bottom: 1.2rem; }
+  .more { margin-top: 1.4rem; }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────────────────────── */
+  @media (max-width: 860px) {
+    .home-hero { padding-top: 3rem; }
+    .home-hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .portrait { max-width: 420px; }
+    .about-grid,
+    .work-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+</style>
